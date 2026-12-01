@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Notes Saver</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f2f4f8;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+        }
+
+        textarea {
+            width: 95%;
+            height: 120px;
+            padding: 10px;
+            font-size: 16px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            margin: 12px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .note {
+            background: #eef2ff;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 6px;
+            text-align: left;
+            overflow-wrap: anywhere;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>My Notes Saver</h1>
+
+    <textarea id="noteInput"
+        placeholder="Write your note here..."></textarea>
+
+    <br>
+
+    <button onclick="saveNote()">Save Note</button>
+
+    <p id="message"></p>
+
+    <h2>Saved Notes</h2>
+    <div id="notesList"></div>
+</div>
+
+<script>
+    async function saveNote() {
+        const content =
+            document.getElementById("noteInput").value;
+
+        const response = await fetch("/save", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ content: content })
+        });
+
+        const result = await response.json();
+
+        document.getElementById("message").textContent =
+            result.message;
+
+        if (response.ok) {
+            document.getElementById("noteInput").value = "";
+            loadNotes();
+        }
+    }
+
+    async function loadNotes() {
+        const response = await fetch("/notes");
+        const notes = await response.json();
+
+        const list = document.getElementById("notesList");
+        list.innerHTML = "";
+
+        notes.forEach(note => {
+            const div = document.createElement("div");
+            div.className = "note";
+            div.textContent = note.content;
+            list.appendChild(div);
+        });
+    }
+
+    loadNotes();
+</script>
+
+</body>
+</html>
